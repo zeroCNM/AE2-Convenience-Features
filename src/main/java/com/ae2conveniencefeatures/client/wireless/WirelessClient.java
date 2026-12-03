@@ -257,7 +257,7 @@ public final class WirelessClient {
         GL11.glPopAttrib();
     }
 
-    private static void drawStock(ItemStack item, Rectangle4i rect, boolean leftAligned, long now) {
+    private static void drawStock(ItemStack item, Rectangle4i rect, boolean recipeOrBookmark, long now) {
         if (item == null || item.getItem() == null) return;
         WirelessTarget target = TARGETS.getIfPresent(KEYS.key(item));
         if (target == null) return; // Rendering only reads targets collected on tick.
@@ -265,14 +265,16 @@ public final class WirelessClient {
         if (stock == null) return;
         Minecraft minecraft = Minecraft.getMinecraft();
         String count = stock.display;
-        int textX = leftAligned ? (rect.x + 1) * 2
-            : (rect.x + rect.w - 1) * 2 - minecraft.fontRenderer.getStringWidth(count);
-        int textY = (rect.y + rect.h) * 2 - minecraft.fontRenderer.FONT_HEIGHT;
+        // Keep AE stock above native recipe/bookmark quantities, including fluid amounts.
+        int textX = (rect.x + rect.w - 1) * 2 - minecraft.fontRenderer.getStringWidth(count);
+        int textY = recipeOrBookmark ? (rect.y + 1) * 2 : (rect.y + rect.h) * 2 - minecraft.fontRenderer.FONT_HEIGHT;
         if (stock.count > 0) {
-            minecraft.fontRenderer.drawStringWithShadow(count, textX, textY, leftAligned ? 0x7EFFB3 : 0xFFFFFF);
+            minecraft.fontRenderer.drawStringWithShadow(count, textX, textY, recipeOrBookmark ? 0x7EFFB3 : 0xFFFFFF);
         }
         if (stock.craftable) {
-            minecraft.fontRenderer.drawStringWithShadow("+", (rect.x + 1) * 2, (rect.y + 1) * 2, 0xFFFFFF);
+            int craftY = recipeOrBookmark ? (rect.y + rect.h) * 2 - minecraft.fontRenderer.FONT_HEIGHT
+                : (rect.y + 1) * 2;
+            minecraft.fontRenderer.drawStringWithShadow("+", (rect.x + 1) * 2, craftY, 0xFFFFFF);
         }
     }
 

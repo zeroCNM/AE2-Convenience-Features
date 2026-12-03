@@ -1,4 +1,4 @@
-# AE2 Convenience Features 0.12
+# AE2 Convenience Features 0.13
 
 独立的 Minecraft 1.7.10 / GTNH 2.9.0 模组，客户端和服务端均安装。
 
@@ -8,7 +8,7 @@
 
 - 携带有效的 AE2 无线终端，在 NEI 右侧、历史栏、左侧书签以及配方页按 Shift+右键取 1，Shift+左键取一组。无可提取库存但有样板时进入 AE2 原生数量/确认下单流程。
 - 在上述 NEI 区域按住空格单击左键，将现有库存填入背包/快捷栏的空位及同物品未满堆叠；一次点击一次请求，无需 Shift，也不需要持续按住鼠标。只在开始时零库存且有样板才下单，部分库存不补单。
-- 零库存不显示数字；有样板且具备合成权限时，物品左上角显示白色 `+`。右侧和历史栏物品的库存数量为右下白字；配方页内物品与左侧书签为左下绿字，均贴格子底部。配方页左侧机器列表不显示库存或加号。刷新直接替换快照，不周期隐藏数字；连续 10 秒收不到有效数据后停止显示旧数字。
+- 零库存不显示数字；有样板且具备合成权限时显示白色 `+`。配方页内与左侧书签的物品、流体统一为右上绿色库存、左下白色 `+`；右侧物品栏和历史栏保留右下白色库存、左上白色 `+`。NEI 原生配方需求量位置不变，配方页左侧机器列表不显示库存或加号。刷新直接替换快照，不周期隐藏数字；连续 10 秒收不到有效数据后停止显示旧数字。
 - NEI 中键：右侧、历史、左侧书签/标签和配方页均支持，无需 Shift。有样板时直接进入原生下单页，即使已有库存也可以下单，不提取库存。
 - 世界中键：优先选中背包已有的同物品（精确 meta/NBT），否则从 AE 提取至快捷栏并选中；没有库存但有样板则下单。不会覆盖或删除原手持物品，背包满时拒绝提取。
 - F 键将悬停物品名写入 AE2 终端、接口终端、诊断终端的搜索框；兼容 GTNH 自带 AE2FC 的等级终端及无线等级终端。文本框已有焦点时不抢键。
@@ -19,7 +19,7 @@
 ## 安装
 
 1. 客户端与服务端从 mods 移除旧 AE2-Auto-Pattern-Upload，备份原 jar。
-2. 双端加入 `AE2 Convenience Features 0.12.jar`，删除旧版功能包。不要安装开发包 `dev.jar` 或源码包 `sources.jar`。
+2. 双端加入 `AE2 Convenience Features 0.13.jar`，删除旧版功能包。不要安装开发包 `dev.jar` 或源码包 `sources.jar`。
 3. 原 GTNH 2.9.0 自带 AE2、GTNH NEI、CodeChickenLib、UniMixins 已满足必需运行条件。Baubles 为可选，AE2FC 搜索兼容没有硬类型依赖。
 4. 新配置生成在 `config/ae2conveniencefeatures.cfg`。`neiActions`、`neiMiddleCraft`、`inventoryOverlay`、`worldPickBlock`、`completedCraftRows` 可单独关闭；`searchKeyCode=33` 表示 F，设 0 关闭。
 
@@ -42,7 +42,7 @@ JDK 17 运行 Gradle，Java 8 字节码输出：
 
 ```sh
 bash build.sh spotlessApply build
-python3 scripts/audit-artifact.py "build/libs/AE2 Convenience Features 0.12.jar"
+python3 scripts/audit-artifact.py "build/libs/AE2 Convenience Features 0.13.jar"
 ```
 
 `build` 自动运行实际 Minecraft 物品/NBT、Forge/Netty 编解码、缓存及手持物品守恒回归。具体运行结果、接口核实和 14 项自检随交付报告提供。构建通过不能代替 GTNH 客户端交互实测。
@@ -67,7 +67,13 @@ NEI 相同 ItemStack 的标识使用有上限的弱引用缓存，每次命中�
 
 ## 0.10 配方页库存数字
 
-NEI 配方查看页面内物品的库存数字改为左下角绿色，与左侧书签使用相同样式（0x7EFFB3），仍贴格子底部。新旧 NEI 配方控件共用这一绘制入口；白色可合成加号、零库存隐藏和配方页机器列表排除规则保留。
+0.10 将 NEI 配方查看页面内物品的库存数字改为左下角绿色，与左侧书签使用相同样式（0x7EFFB3），仍贴格子底部。此位置自 0.13 起由下述右上角布局替代。
+
+## 0.13 配方与书签数量分离
+
+针对 #5，配方查看页与左侧书签的物品、流体 AE 库存统一为右上绿色数字，可合成白色 `+` 移到左下。沿用 0.5 倍字体与 1 像素内边距，数字右对齐，数量增长时向左展开；加号与数字分行，不会因库存数字变长而互相覆盖。
+
+新旧 NEI 配方控件及书签共用 `WirelessClient.drawStock`，流体与物品没有独立坐标分支。仅修改自己的库存与样板叠加层，不修改 NEI 原生配方需求量。物品栏、历史栏及配方页机器列表排除规则保留，无新增 Mixin、网络包、查询或运行前置。
 
 ## 0.11 空格点击填满背包
 
