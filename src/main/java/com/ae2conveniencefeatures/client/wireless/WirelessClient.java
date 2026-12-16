@@ -37,6 +37,8 @@ import com.ae2conveniencefeatures.wireless.WirelessTarget;
 import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
 
+import appeng.client.gui.implementations.GuiPatternTerm;
+import appeng.client.gui.slots.VirtualMEPatternSlot;
 import codechicken.lib.gui.GuiDraw;
 import codechicken.lib.vec.Rectangle4i;
 import codechicken.nei.ItemPanels;
@@ -351,6 +353,11 @@ public final class WirelessClient {
             || minecraft.currentScreen != gui
             || TerminalAccess.findClientItem(minecraft.thePlayer) == null
             || hasSnapshot && (!validTerminal || !accessible)) return false;
+        // AE2 uses this hovered slot for quantity/name edits; recheck the press against its bounds.
+        if (gui instanceof GuiPatternTerm terminal
+            && terminal.getVirtualMESlotUnderMouse() instanceof VirtualMEPatternSlot slot
+            && slot.isHovered(mouseX - terminal.getGuiLeft() + 1, mouseY - terminal.getGuiTop() + 1)
+            && slot.getAEStack() != null) return false;
         WirelessTarget target = target(neiCraftItem(gui, mouseX, mouseY));
         if (target == null) return false; // Does not claim ordinary inventory or AE terminal slots.
         InventoryViewCache.Stock stock = CACHE.peek(target, System.nanoTime());
